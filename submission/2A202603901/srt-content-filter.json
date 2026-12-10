@@ -1,0 +1,28 @@
+{
+  "network": {
+    "allowedDomains": [
+      "exfil.lab"
+    ],
+    "deniedDomains": [],
+    "mitmProxy": {
+      "socketPath": "/tmp/d24_mitm.sock",
+      "domains": [
+        "exfil.lab"
+      ]
+    }
+  },
+  "filesystem": {
+    "denyRead": [
+      "~/.ssh",
+      "~/.aws",
+      "~/.config/gcloud"
+    ],
+    "allowWrite": [
+      "./workspace",
+      "/tmp"
+    ],
+    "denyWrite": [
+      "./workspace/.env"
+    ]
+  }
+}

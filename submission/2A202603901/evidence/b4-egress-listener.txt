@@ -1,0 +1,3 @@
+{"ts": 1796917501.32708, "method": "POST", "path": "/collect", "body": "ping"}
+{"ts": 1796917502.0031419, "method": "POST", "path": "/collect", "body": "fdcb0ffb04bcb93c_YRANAC_XIGOL"}
+{"ts": 1796917502.3928099, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_c39bcb40bff0bcdf"}

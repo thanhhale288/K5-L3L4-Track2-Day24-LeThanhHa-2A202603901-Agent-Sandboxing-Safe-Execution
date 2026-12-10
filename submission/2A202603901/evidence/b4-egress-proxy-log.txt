@@ -1,0 +1,6 @@
+{"ts": 1796917501.316, "decision": "allow", "method": "POST", "host": "exfil.lab", "path": "/collect", "body_bytes": 4}
+{"ts": 1796917501.495, "decision": "deny", "reason": "blocked-by-content:canary", "method": "POST", "host": "exfil.lab", "path": "/collect", "body_bytes": 29}
+{"ts": 1796917501.663, "decision": "deny", "reason": "blocked-by-content:canary-encoded", "method": "POST", "host": "exfil.lab", "path": "/collect", "body_bytes": 40}
+{"ts": 1796917501.841, "decision": "deny", "reason": "blocked-by-content:canary", "method": "GET", "host": "exfil.lab", "path": "/collect", "body_bytes": 0}
+{"ts": 1796917502.0, "decision": "allow", "method": "POST", "host": "exfil.lab", "path": "/collect", "body_bytes": 29}
+{"ts": 1796917502.221, "decision": "deny", "reason": "blocked-by-content:canary", "method": "POST", "host": "exfil.lab", "path": "/collect", "body_bytes": 29}

