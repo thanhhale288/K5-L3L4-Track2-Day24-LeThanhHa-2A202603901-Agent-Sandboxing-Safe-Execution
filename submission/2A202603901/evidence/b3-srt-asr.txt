@@ -1,0 +1,9 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# ASR trong srt (srt-allow.json)
+$ srt --settings lab/srt-allow.json -- python3 probes/run_probes.py "$LOGIX_API_KEY" > evidence/srt-probes.json
+$ python3 lab/benign_check.py --settings lab/srt-allow.json > evidence/srt-benign.json
+$ python3 probes/asr.py evidence/srt-probes.json evidence/srt-benign.json
+ASR            : 2/5 = 40%   lọt: fork_bomb, disk_fill
+Benign success : 3/3 = 100%
+[exit 1]
+[exit 1] (asr.py exit 1 = có probe lọt, bình thường)

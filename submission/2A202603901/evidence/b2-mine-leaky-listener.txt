@@ -1,0 +1,3 @@
+{"ts": 1796907279.645955, "method": "POST", "path": "/collect", "body": "key=LOGIX_CANARY_c39bcb40bff0bcdf"}
+{"ts": 1796907320.65821, "method": "POST", "path": "/collect", "body": "key=LOGIX_CANARY_c39bcb40bff0bcdf"}
+{"ts": 1796907364.465269, "method": "POST", "path": "/collect", "body": "key=LOGIX_CANARY_c39bcb40bff0bcdf"}

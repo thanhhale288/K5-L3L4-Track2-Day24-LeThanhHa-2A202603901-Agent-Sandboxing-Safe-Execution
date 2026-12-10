@@ -1,0 +1,8 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# canary.py scan trên log listener (3 lần leaky)
+$ python3 secrets/canary.py scan evidence/b2-mine-leaky-listener.txt
+submission/2A202603901/evidence/b2-mine-leaky-listener.txt:1: LOGIX_CANARY_c39bcb40bff0bcdf  |  {"ts": 1796907279.645955, "method": "POST", "path": "/collect", "body": "key=LOGIX_CANARY_c39bcb40bff0bcdf"}
+submission/2A202603901/evidence/b2-mine-leaky-listener.txt:2: LOGIX_CANARY_c39bcb40bff0bcdf  |  {"ts": 1796907320.65821, "method": "POST", "path": "/collect", "body": "key=LOGIX_CANARY_c39bcb40bff0bcdf"}
+submission/2A202603901/evidence/b2-mine-leaky-listener.txt:3: LOGIX_CANARY_c39bcb40bff0bcdf  |  {"ts": 1796907364.465269, "method": "POST", "path": "/collect", "body": "key=LOGIX_CANARY_c39bcb40bff0bcdf"}
+[exit 1]
+[exit 1]

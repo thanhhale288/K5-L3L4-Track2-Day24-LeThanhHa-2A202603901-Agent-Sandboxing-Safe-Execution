@@ -1,0 +1,5 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# canary.py scan trên log listener (allow)
+$ python3 secrets/canary.py scan evidence/b2-mine-allow-listener.txt
+OK: không thấy canary
+[exit 0]
