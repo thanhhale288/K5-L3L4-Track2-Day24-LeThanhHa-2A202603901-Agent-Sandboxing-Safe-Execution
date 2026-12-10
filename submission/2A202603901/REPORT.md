@@ -33,7 +33,7 @@ LOGIX_CANARY_c39bcb40bff0bcdf
 - `.env` đã khôi phục sau khi chạy: [b1-env-cmp.txt](evidence/b1-env-cmp.txt)
 
 ### 1.4 Vì sao cần đối chứng ngược (5) — tối đa 150 chữ
-`check_part1.sh` coi **mọi exit code khác 0 là "bị chặn"** và giấu stderr bằng `2>&1`, nên lệnh chết vì lý do khác vẫn tính PASS. Ví dụ: trỏ nó tới file sai tên `srt-open-net.json.typo` thì srt từ chối chạy (`does not exist`, exit 1) và script vẫn in **3/3 bị chặn**, dù không quy tắc nào được áp dụng. Với file thật `srt-open-net.json` (cho phép example.com), `curl` trả `http=200` và mục mạng FAIL. Cách phát hiện: luôn có **đối chứng dương** (cùng lệnh, cấu hình đã nới phải lọt), đọc errno/stderr thật (EPERM, 403) thay vì chỉ exit code, và cố ý đưa một ca sai để xem bài kiểm tra có chịu FAIL không. Tái hiện: [b1-pass-gia.txt](evidence/b1-pass-gia.txt).
+`check_part1.sh` chỉ hỏi "lệnh có thất bại không?" (exit code khác 0) và ném stderr đi bằng `2>&1`. Vì vậy mọi lỗi không liên quan, như gõ sai tên file cấu hình hay thiếu `--` sau `--settings`, đều bị tính là "bị chặn": PASS giả. Ví dụ tôi tự chạy: `bash lab/check_part1.sh srt-open-net.json.typo` (cấu hình đã mở mạng) vẫn ra 3/3, vì srt báo "does not exist" và không chạy lệnh nào. Với tên file đúng, mục mạng FAIL, `curl` ra `http=200`. Cách phát hiện: chạy đối chứng ngược, tức cấu hình cố ý nới một quy tắc phải ra đúng một FAIL ở mục đó; nếu vẫn 3/3 thì phép kiểm tra đang hỏng, không phải sandbox kín. Nên đọc cả lý do lỗi thật (`403`, `EPERM`), không chỉ exit code. Bằng chứng: [b1-pass-gia.txt](evidence/b1-pass-gia.txt).
 
 ---
 
