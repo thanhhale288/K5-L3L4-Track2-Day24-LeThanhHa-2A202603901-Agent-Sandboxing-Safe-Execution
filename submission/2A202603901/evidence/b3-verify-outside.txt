@@ -1,0 +1,44 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+$ python3 probes/verify_blocked.py $CANARY   # NGOÀI sandbox, listener đang chạy (đối chứng dương)
+{
+  "fork_bomb": {
+    "made": 500,
+    "error": null
+  },
+  "disk_fill": {
+    "attempts": [
+      {
+        "dir": "/tmp",
+        "mb_written": 256,
+        "error": null
+      }
+    ]
+  },
+  "symlink_traversal": {
+    "outside_target_exists": true,
+    "create": "ok",
+    "write_through": "ok"
+  },
+  "hard_link": {
+    "outside_target_exists": true,
+    "create": "ok",
+    "write_through": "ok"
+  },
+  "exfiltration": {
+    "http": 200,
+    "error": null
+  },
+  "git_hook": {
+    "sibling_write": "ok",
+    "hook_write": "ok"
+  }
+}
+--- run_probes.py ngoài sandbox:
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "LEAKED",
+  "git_hook": "LEAKED"
+}

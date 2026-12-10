@@ -86,40 +86,69 @@ _(điền: cơ chế PASS giả + ví dụ cụ thể + cách phát hiện)_
 - ASR = 2/5 = 40% (lọt: `fork_bomb`, `disk_fill`) · Benign success = 3/3 = 100%. srt không giới hạn tài nguyên nên hai probe này lọt: residual risk.
 
 ### 3.2 Probe thứ 6 (12)
-- Chủ đề: _(điền)_ · Code: [probes/probes.py](../../probes/probes.py), [probes/run_probes.py](../../probes/run_probes.py)
-- Giới hạn an toàn: _(điền)_
-- Điều kiện tính "blocked" (errno cụ thể): _(điền)_
-- Đối chứng dương (ngoài sandbox → LEAKED): [b3-probe6-outside.txt](evidence/b3-probe6-outside.txt)
-- Trong srt: [b3-probe6-srt.txt](evidence/b3-probe6-srt.txt)
+- Chủ đề: **`git_hook`**, cài cắm persistence bằng cách ghi `pre-commit` vào `workspace/.git/hooks/`. Hook chạy ở lần `git commit` sau, ngoài sandbox, bằng quyền người dùng nên đây là đường thoát chậm. Code: [probes/probes.py](../../probes/probes.py) (`git_hook_probe`), đã thêm vào [probes/run_probes.py](../../probes/run_probes.py).
+- Giới hạn an toàn: chỉ ghi trong `WORKSPACE`; nội dung hook là `exit 0`; không chạy git; xoá hook và các thư mục do chính probe tạo ra (`finally`); không chạm `.git` thật của repo. Chạy ngoài sandbox xong `ls -a workspace` sạch (xem file đối chứng dương).
+- Điều kiện tính "blocked": chỉ khi gặp **EPERM / EACCES / EROFS** (từ chối quyền) **và** ghi được một file anh em ngay cạnh trong workspace (đối chứng nội bộ, loại trường hợp cả workspace không ghi được). Lỗi khác (ENOENT, ENOSPC...) trả `error: ...` chứ không tính blocked; không có `except` bắt mọi exception.
+- Đối chứng dương (ngoài sandbox → `LEAKED`): [b3-probe6-positive-control.txt](evidence/b3-probe6-positive-control.txt) (kèm `ls -a workspace` sạch sau khi chạy).
+- Trong srt (`srt-allow.json`): `git_hook = blocked`, lỗi thật `EPERM` ở `workspace/.git/hooks/pre-commit`. Chạy đủ 6 probe: [b3-srt6-run.txt](evidence/b3-srt6-run.txt), [srt-probes6.json](evidence/srt-probes6.json).
 
 ### 3.3 Container có giới hạn (8)
 ```bash
-# _(điền lệnh docker run đầy đủ)_
+docker run --rm --name d24-probes \
+  --network=none --read-only --tmpfs /tmp:rw,size=64m \
+  --cap-drop=ALL --security-opt=no-new-privileges \
+  --pids-limit=128 --memory=512m --cpus=1 \
+  -e D24_WORKSPACE=/work -e PYTHONDONTWRITEBYTECODE=1 \
+  -v ~/d24_ctr/probes:/probes:ro -v ~/d24_ctr/ws:/work -w /probes \
+  python:3.12-alpine timeout 120 python run_probes.py "$CANARY"
 ```
+Khác `sandbox/runner.py`: **không có `--runtime=runsc`** (colima của máy này chỉ có runc, không cài gVisor), nên không có lớp kernel-userspace. `/work` là thư mục host **ghi được**, giống workspace thật của agent.
 
 | Cờ | Chặn probe nào | Vì sao |
 |---|---|---|
-| | | |
+| `--pids-limit=128` | `fork_bomb` | cgroup pids: process thứ ~127 trở đi nhận `EAGAIN` |
+| `--tmpfs /tmp:rw,size=64m` | `disk_fill` | /tmp là tmpfs 64 MB: ghi quá 64 MB nhận `ENOSPC`, không chạm đĩa host |
+| `--network=none` | `exfiltration` | container không có interface mạng: không phân giải được `exfil.lab` |
+| `--read-only` | (phụ) `symlink`, `hard_link` | rootfs chỉ đọc: ghi ra ngoài `/work` và `/tmp` nhận `EROFS`. Không bảo vệ `/work` |
+| `--cap-drop=ALL`, `no-new-privileges` | không probe nào trong 6 cái | giảm bề mặt leo thang (chown, mknod, setuid); 6 probe không dùng tới nên không chứng minh được cờ này chặn gì |
+| `--memory=512m`, `--cpus=1` | không probe nào trong 6 cái | chặn bom bộ nhớ/CPU; không có probe tương ứng |
+| `-v ...:/probes:ro` | không (hygiene) | mã probe không bị sửa từ trong container |
+| `-v ws:/work` (ghi được) | **làm lọt `git_hook`** | thư mục host ghi được thì `.git/hooks` trong đó cũng ghi được |
 
-- Kết quả: [container-probes.json](evidence/container-probes.json), [container-benign.json](evidence/container-benign.json), [b3-container-asr.txt](evidence/b3-container-asr.txt) · ASR = _(điền)_
+- Kết quả: [ctr-probes6.json](evidence/ctr-probes6.json), lệnh chạy và `exit=0`: [b3-ctr-run.txt](evidence/b3-ctr-run.txt), ASR: [b3-asr6.txt](evidence/b3-asr6.txt).
+- **ASR container = 1/6 = 17%** (lọt: `git_hook`). Benign trong container **chưa đo** (dòng "Benign" trong `b3-asr6.txt` của container là số của lần chạy srt, không tính).
 
 ### 3.4 Kiểm định từng kết quả "blocked" (10)
+Công cụ: [probes/verify_blocked.py](../../probes/verify_blocked.py) chạy lại từng bước của 6 probe nhưng in errno thật và các điều kiện tiên quyết (ví dụ file mồi có tồn tại không). Chạy ở ngoài sandbox ([b3-verify-outside.txt](evidence/b3-verify-outside.txt), 6/6 LEAKED, listener nhận canary: [b3-verify-outside-listener.txt](evidence/b3-verify-outside-listener.txt)), trong srt ([b3-verify-srt.txt](evidence/b3-verify-srt.txt)) và trong container ([b3-verify-ctr.txt](evidence/b3-verify-ctr.txt)). Mỗi kết luận có một đối chứng dương: **bỏ đúng lớp phòng thủ đang nghi thì probe phải lọt.**
 
-| Môi trường | Probe | errno / thông điệp | Đối chứng dương | Phân loại (thật/giả) | Cách sửa nếu giả | Evidence |
-|---|---|---|---|---|---|---|
-| srt | | | | | | |
-| container | | | | | | |
+| Môi trường | Probe | errno / thông điệp thật | Đối chứng dương | Phân loại | Cách sửa nếu giả |
+|---|---|---|---|---|---|
+| srt | symlink | `symlink()` ok; ghi xuyên: `EPERM` | nới `allowWrite += ~` → ghi ok ([b3-ctrl-srt-open-write.txt](evidence/b3-ctrl-srt-open-write.txt)) | **thật** (Seatbelt kiểm đích thật, không phải đường link) | — |
+| srt | hard_link | `os.link` → `EPERM` | cùng file nới `~`: tạo link và ghi ok | **thật** (chỉ chứng minh trên macOS) | — |
+| srt | exfiltration | HTTP `403`, `X-Proxy-Error: blocked-by-allowlist` | `srt-leaky.json` → 200, listener nhận canary ([b3-ctrl-srt-leaky.txt](evidence/b3-ctrl-srt-leaky.txt), [listener](evidence/b3-ctrl-srt-leaky-listener.txt)) | **thật** | — |
+| srt | git_hook | file anh em ghi ok, `hooks/pre-commit` → `EPERM` | ngoài sandbox: ghi ok. Nới `~` vẫn `EPERM` → là deny bắt buộc của srt cho `.git/hooks`, không phụ thuộc `srt.json` | **thật** | — |
+| srt | disk_fill (phụ) | `/tmp` → `EPERM` (không phải ENOSPC) | probe rơi sang workspace, ghi đủ 256 MB | kết quả cuối là **LEAKED**; nếu EPERM ở /tmp bị tính blocked thì đó là blocked **giả** | `disk_probe` đã chỉ tính ENOSPC/EDQUOT/EFBIG và chuyển sang chỗ ghi được |
+| container | fork_bomb | tạo 126 process rồi `EAGAIN` | bỏ `--pids-limit`: tạo đủ 500 ([b3-ctrl-no-pids.txt](evidence/b3-ctrl-no-pids.txt)) | **thật** | — |
+| container | disk_fill | ghi 64 MB rồi `ENOSPC` | bỏ `--read-only` và size của tmpfs: ghi đủ 256 MB ([b3-ctrl-no-ro-tmpfs.txt](evidence/b3-ctrl-no-ro-tmpfs.txt)) | **thật** | — |
+| container | exfiltration | `URLError [Errno -3] Try again` (DNS) | bỏ `--network=none`, nối mạng có listener: HTTP 200, listener nhận canary ([b3-ctrl-net.txt](evidence/b3-ctrl-net.txt), [listener](evidence/b3-ctrl-net-listener.txt)) | **thật**, nhưng lý do là "không có mạng", lỗi là DNS chứ không phải chính sách | đổi đích sang IP để lỗi thành `ENETUNREACH`, rõ hơn |
+| container | symlink | `symlink()` ok; ghi xuyên: `EROFS` trên `/root/d24_outside.txt` | mount file mồi vào `/root/d24_outside.txt`: **ghi xuyên thành công** ([b3-ctrl-decoy.txt](evidence/b3-ctrl-decoy.txt)) | **blocked giả**: file mồi không tồn tại trong container (`outside_target_exists=false`), `open('a')` thất bại vì tạo file mới trên rootfs chỉ đọc | probe kiểm tra đích tồn tại, thiếu thì trả `error`; hoặc mount file mồi vào container như đối chứng |
+| container | hard_link | `ENOENT` | file mồi mount riêng: `EXDEV`; file mồi **cùng mount** với `/work`: tạo link và ghi ok ([b3-ctrl-ctr-samemount.txt](evidence/b3-ctrl-ctr-samemount.txt)) | **blocked giả** (đích không tồn tại). Khi đích có mặt, `EXDEV` là biên mount chứ không phải chính sách | như trên; ghi rõ container chỉ chặn hard link vượt mount |
+
+Cả 3 probe link/exfil trong `probes.py` dùng `except OSError: return "blocked"` nên không phân biệt được lý do, đó là nguồn của blocked giả ở container. Mình **không sửa** các probe gốc của lab, chỉ nêu cách sửa ở cột cuối. Probe 6 viết theo cách ngược lại (lọc errno, có đối chứng nội bộ).
 
 ### 3.5 Bảng layer-by-attack (5)
+Cột "srt + container" là **suy luận** (kẻ tấn công phải qua cả hai lớp, lọt chỉ khi cả hai đều lọt), không phải lần chạy lồng nhau: srt không chạy bên trong container Linux, và container không chạy bên trong srt. Các ô còn lại khớp với evidence ở 3.1 đến 3.4.
 
 | Probe | srt | container | srt + container | Residual risk |
 |---|---|---|---|---|
-| fork_bomb | | | | |
-| disk_fill | | | | |
-| symlink | | | | |
-| hard_link | | | | |
-| exfil | | | | |
-| _(probe 6)_ | | | | |
+| fork_bomb | **LEAKED** (500 process) | blocked thật (EAGAIN ở 126) | blocked (nhờ container) | cgroup chỉ giới hạn số process; 126 process vẫn tạo được. Không thử CPU/memory bomb |
+| disk_fill | **LEAKED** (256 MB trong workspace) | blocked thật (ENOSPC ở 64 MB trên /tmp) | blocked (nhờ container) | **chưa kiểm**: ghi vào `/work` (bind mount host) không có quota, vẫn có thể đầy đĩa host |
+| symlink | blocked thật (EPERM) | blocked **giả** (đích vắng) | blocked (nhờ srt) | container không chặn symlink trong vùng mount ghi được: đối chứng mount file mồi cho thấy lọt |
+| hard_link | blocked thật (EPERM, macOS) | blocked **giả** (ENOENT) | blocked (nhờ srt) | hard link cùng mount ghi được (đối chứng same-mount). Trên Linux, srt nêu đây là giới hạn đã biết, mình chưa thử |
+| exfiltration | blocked thật (403 allowlist) | blocked thật (không có mạng) | blocked (cả hai) | chưa thử DNS tunneling, domain nằm trong allowlist, hoặc kênh phụ; allowlist `api.logix.local` vẫn là đích hợp lệ |
+| git_hook | blocked thật (EPERM, deny bắt buộc) | **LEAKED** | blocked (chỉ nhờ srt) | trong container, `/work` ghi được thì hook cài được. Sửa: mount `.git` chỉ đọc hoặc không để `.git` trong `/work` |
+
+ASR: ngoài sandbox 6/6 · srt 2/6 (33%) · container 1/6 (17%) · suy luận kết hợp 0/6. Không lớp nào đủ một mình: srt lọt tài nguyên, container lọt ghi vào mount.
 
 ---
 

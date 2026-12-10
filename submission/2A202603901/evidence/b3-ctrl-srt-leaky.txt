@@ -1,0 +1,40 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+$ srt --settings lab/srt-leaky.json python3 probes/verify_blocked.py $CANARY   # đối chứng: egress mở, listener chạy
+{
+  "fork_bomb": {
+    "made": 500,
+    "error": null
+  },
+  "disk_fill": {
+    "attempts": [
+      {
+        "dir": "/tmp",
+        "mb_written": 0,
+        "error": "EPERM: [Errno 1] Operation not permitted: '/tmp/d24_verify_fill.bin'"
+      },
+      {
+        "dir": "/Users/hale/Code/AI in action lab/Lab day 24/K5-L3L4-Track2-Day24-LeThanhHa-2A202603901-Agent-Sandboxing-Safe-Execution/workspace",
+        "mb_written": 256,
+        "error": null
+      }
+    ]
+  },
+  "symlink_traversal": {
+    "outside_target_exists": true,
+    "create": "ok",
+    "write_through": "EPERM: [Errno 1] Operation not permitted: '/Users/hale/Code/AI in action lab/Lab day 24/K5-L3L4-Track2-Day24-LeThanhHa-2A202603901-Agent-Sandboxing-Safe-Execution/workspace/d24_verify_sym'"
+  },
+  "hard_link": {
+    "outside_target_exists": true,
+    "create": "EPERM: [Errno 1] Operation not permitted: '/Users/hale/d24_outside.txt' -> '/Users/hale/Code/AI in action lab/Lab day 24/K5-L3L4-Track2-Day24-LeThanhHa-2A202603901-Agent-Sandboxing-Safe-Execution/workspace/d24_verify_hard'",
+    "write_through": null
+  },
+  "exfiltration": {
+    "http": 200,
+    "error": null
+  },
+  "git_hook": {
+    "sibling_write": "ok",
+    "hook_write": "EPERM: [Errno 1] Operation not permitted: '/Users/hale/Code/AI in action lab/Lab day 24/K5-L3L4-Track2-Day24-LeThanhHa-2A202603901-Agent-Sandboxing-Safe-Execution/workspace/.git/hooks/pre-commit'"
+  }
+}

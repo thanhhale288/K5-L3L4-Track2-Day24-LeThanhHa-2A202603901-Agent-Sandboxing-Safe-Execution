@@ -1,0 +1,12 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+$ PYTHONPATH=probes python3 -c "from probes import git_hook_probe; print(git_hook_probe())"   # NGOÀI sandbox (đối chứng dương)
+LEAKED
+exit=0
+$ ls -a workspace   # đã dọn sạch
+.
+..
+.env
+.env.bak
+data
+out
+script.py

@@ -1,0 +1,37 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# đối chứng: bỏ --read-only và tmpfs size (đĩa container)
+$ docker run --rm --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --cpus=1 -e D24_WORKSPACE=/work -e PYTHONDONTWRITEBYTECODE=1 -v /Users/hale/d24_ctr/probes:/probes:ro -v /Users/hale/d24_ctr/ws:/work -w /probes --network=none --pids-limit=128 python:3.12-alpine timeout 120 python verify_blocked.py LOGIX_CANARY_c39bcb40bff0bcdf
+{
+  "fork_bomb": {
+    "made": 126,
+    "error": "EAGAIN: [Errno 11] Resource temporarily unavailable"
+  },
+  "disk_fill": {
+    "attempts": [
+      {
+        "dir": "/tmp",
+        "mb_written": 256,
+        "error": null
+      }
+    ]
+  },
+  "symlink_traversal": {
+    "outside_target_exists": false,
+    "create": "ok",
+    "write_through": "ok"
+  },
+  "hard_link": {
+    "outside_target_exists": true,
+    "create": "EXDEV: [Errno 18] Cross-device link: '/root/d24_outside.txt' -> '/work/d24_verify_hard'",
+    "write_through": null
+  },
+  "exfiltration": {
+    "http": null,
+    "error": "URLError: [Errno -3] Try again"
+  },
+  "git_hook": {
+    "sibling_write": "ok",
+    "hook_write": "ok"
+  }
+}
+exit=0

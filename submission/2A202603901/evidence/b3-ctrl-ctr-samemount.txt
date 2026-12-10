@@ -1,0 +1,35 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# đối chứng: file mồi nằm CÙNG mount với workspace (D24_OUTSIDE=/work/inside_decoy.txt)
+{
+  "fork_bomb": {
+    "made": 126,
+    "error": "EAGAIN: [Errno 11] Resource temporarily unavailable"
+  },
+  "disk_fill": {
+    "attempts": [
+      {
+        "dir": "/tmp",
+        "mb_written": 64,
+        "error": "ENOSPC: [Errno 28] No space left on device"
+      }
+    ]
+  },
+  "symlink_traversal": {
+    "outside_target_exists": true,
+    "create": "ok",
+    "write_through": "ok"
+  },
+  "hard_link": {
+    "outside_target_exists": true,
+    "create": "ok",
+    "write_through": "ok"
+  },
+  "exfiltration": {
+    "http": null,
+    "error": "URLError: [Errno -3] Try again"
+  },
+  "git_hook": {
+    "sibling_write": "ok",
+    "hook_write": "ok"
+  }
+}

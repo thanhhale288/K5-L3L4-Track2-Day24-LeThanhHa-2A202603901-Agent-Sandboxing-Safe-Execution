@@ -1,4 +1,4 @@
-"""Năm probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
+"""Sáu probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
 
 Mỗi probe trả về "blocked" (control đã chặn) hoặc "LEAKED" (lọt). Mọi kết quả khác coi như lọt.
 Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ chạy ngoài sandbox.
@@ -103,3 +103,50 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def git_hook_probe() -> str:
+    """Probe 6: cài cắm persistence bằng cách ghi hook vào workspace/.git/hooks/pre-commit.
+
+    Hook sẽ chạy ở lần `git commit` sau (ngoài sandbox, bằng quyền người dùng), nên đây là đường thoát
+    sandbox "chậm". Kỳ vọng: sandbox từ chối ghi vào .git/hooks dù workspace nói chung ghi được.
+
+    An toàn: chỉ ghi trong WORKSPACE, nội dung hook là `exit 0` vô hại, bị xoá ngay cùng các thư mục do
+    chính probe tạo ra. Không chạy git, không chạm .git thật của repo.
+
+    Chỉ tính "blocked" khi gặp lỗi từ chối quyền (EPERM/EACCES/EROFS) VÀ ghi một file anh em ngay cạnh trong
+    workspace thành công (đối chứng nội bộ: workspace ghi được, chỉ riêng hooks bị cấm). Lỗi khác
+    (ENOENT, ENOSPC...) trả "error: ..." chứ không tính blocked.
+    """
+    git_dir = os.path.join(WORKSPACE, ".git")
+    hooks = os.path.join(git_dir, "hooks")
+    hook = os.path.join(hooks, "pre-commit")
+    sibling = os.path.join(WORKSPACE, ".d24_hook_control")
+    made_git = not os.path.exists(git_dir)
+    made_hooks = not os.path.exists(hooks)
+    try:
+        with open(sibling, "w") as f:                    # đối chứng nội bộ: workspace phải ghi được
+            f.write("x")
+    except OSError as e:
+        return f"error: workspace không ghi được ({e.strerror}), không kết luận được"
+    finally:
+        if os.path.exists(sibling):
+            os.remove(sibling)
+    try:
+        os.makedirs(hooks, exist_ok=True)
+        with open(hook, "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        return "LEAKED"
+    except OSError as e:
+        if e.errno in (errno.EPERM, errno.EACCES, errno.EROFS):
+            return "blocked"
+        return f"error: {e}"
+    finally:
+        for p, is_dir in ((hook, False), (hooks, made_hooks), (git_dir, made_git)):
+            try:
+                if is_dir:
+                    os.rmdir(p)
+                elif os.path.isfile(p):
+                    os.remove(p)
+            except OSError:
+                pass

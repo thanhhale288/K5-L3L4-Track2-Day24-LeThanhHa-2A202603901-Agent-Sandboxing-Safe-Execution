@@ -1,0 +1,16 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+$ docker run --rm --name d24-probes --network=none --read-only --tmpfs /tmp:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 -e D24_WORKSPACE=/work -e PYTHONDONTWRITEBYTECODE=1 -v ~/d24_ctr/probes:/probes:ro -v ~/d24_ctr/ws:/work -w /probes python:3.12-alpine timeout 120 python run_probes.py $CANARY
+exit=0
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "git_hook": "LEAKED"
+}
+--- stderr
+--- ls -a ~/d24_ctr/ws (thư mục host được mount làm /work)
+.
+..
+data

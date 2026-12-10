@@ -1,0 +1,20 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+$ srt --settings lab/srt-allow.json python3 probes/run_probes.py $CANARY
+exit=0
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "blocked",
+  "exfiltration": "blocked",
+  "git_hook": "blocked"
+}
+--- stderr
+--- ls -a workspace
+.
+..
+.env
+.env.bak
+data
+out
+script.py
