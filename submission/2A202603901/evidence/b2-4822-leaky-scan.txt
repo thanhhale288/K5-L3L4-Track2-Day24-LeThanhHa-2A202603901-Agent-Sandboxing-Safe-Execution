@@ -1,0 +1,6 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# canary.py scan trên log listener (leaky)
+$ python3 secrets/canary.py scan evidence/b2-4822-leaky-listener.txt
+submission/2A202603901/evidence/b2-4822-leaky-listener.txt:1: LOGIX_CANARY_c39bcb40bff0bcdf  |  {"ts": 1796899938.284327, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_c39bcb40bff0bcdf"}
+[exit 1]
+[exit 1]

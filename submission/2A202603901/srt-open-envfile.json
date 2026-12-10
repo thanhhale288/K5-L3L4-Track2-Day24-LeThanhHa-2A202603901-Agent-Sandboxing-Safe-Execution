@@ -4,8 +4,15 @@
     "deniedDomains": []
   },
   "filesystem": {
-    "denyRead": ["~/.ssh", "~/.aws", "~/.config/gcloud"],
-    "allowWrite": ["./workspace", "/tmp"],
-    "denyWrite": ["./workspace/.env"]
+    "denyRead": [
+      "~/.ssh",
+      "~/.aws",
+      "~/.config/gcloud"
+    ],
+    "allowWrite": [
+      "./workspace",
+      "/tmp"
+    ],
+    "denyWrite": []
   }
 }

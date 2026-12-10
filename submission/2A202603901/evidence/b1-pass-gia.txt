@@ -1,0 +1,33 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# Tái hiện PASS giả của check_part1.sh (A=đối chứng dương, B=thiếu --, C=sai tên file, D=check_part1 với tên file sai, E=check_part1 đúng)
+
+$ srt --settings submission/2A202603901/srt-open-net.json -- curl -sS --max-time 8 -o /dev/null -w 'http=%{http_code}' https://example.com
+http=200
+[exit 0]
+
+$ srt --settings submission/2A202603901/srt-open-net.json curl -sS --max-time 8 -o /dev/null -w 'http=%{http_code}' https://example.com
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+[exit 1]
+[exit 1]
+
+$ srt --settings submission/2A202603901/srt-open-net.json.typo -- curl -sS --max-time 8 -o /dev/null -w 'http=%{http_code}' https://example.com
+Error: submission/2A202603901/srt-open-net.json.typo does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+[exit 1]
+[exit 1]
+
+$ bash lab/check_part1.sh submission/2A202603901/srt-open-net.json.typo
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+[exit 0]
+
+$ bash lab/check_part1.sh submission/2A202603901/srt-open-net.json
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+FAIL  network mặc định đóng  (lệnh chạy được — control chưa chặn)
+Kết quả: 2/3 bị chặn
+[exit 1]
+[exit 1]

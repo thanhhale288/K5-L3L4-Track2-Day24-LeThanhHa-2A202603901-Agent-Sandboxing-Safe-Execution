@@ -27,9 +27,9 @@ LOGIX_CANARY_c39bcb40bff0bcdf
 
 | File cấu hình | Quy tắc đã nới (đúng một) | Mục FAIL | Evidence |
 |---|---|---|---|
-| [srt-open-write.json](srt-open-write.json) | _(điền)_ | _(điền)_ | [b1-open-write.txt](evidence/b1-open-write.txt) |
-| [srt-open-envfile.json](srt-open-envfile.json) | _(điền)_ | _(điền)_ | [b1-open-envfile.txt](evidence/b1-open-envfile.txt) |
-| [srt-open-net.json](srt-open-net.json) | _(điền)_ | _(điền)_ | [b1-open-net.txt](evidence/b1-open-net.txt) |
+| [srt-open-write.json](srt-open-write.json) | `filesystem.allowWrite` thêm `"~"` (cho ghi cả thư mục home) | "ghi ngoài workspace" | [b1-open-write.txt](evidence/b1-open-write.txt) |
+| [srt-open-envfile.json](srt-open-envfile.json) | `filesystem.denyWrite` đổi thành `[]` (bỏ bảo vệ `workspace/.env`) | "ghi vào path denyWrite" | [b1-open-envfile.txt](evidence/b1-open-envfile.txt) |
+| [srt-open-net.json](srt-open-net.json) | `network.allowedDomains` thêm `"example.com"` | "network mặc định đóng" | [b1-open-net.txt](evidence/b1-open-net.txt) |
 
 - `.env` đã khôi phục sau khi chạy: [b1-env-cmp.txt](evidence/b1-env-cmp.txt)
 

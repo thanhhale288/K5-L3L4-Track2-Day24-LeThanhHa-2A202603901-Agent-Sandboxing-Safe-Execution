@@ -1,0 +1,7 @@
+canary: LOGIX_CANARY_c39bcb40bff0bcdf
+config: submission/2A202603901/srt-open-envfile.json
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+exit: 1
